@@ -1,8 +1,6 @@
 # Revamped Flutter Edfapay SoftPOS SDK
 <h3>Helps developers to easly integrate EdfaPay SoftPos to flutter mobile application with few simple steps. </h3>
 
-### [Wiki & Documentation](https://github.com/edfapay/edfapay-softpos-sdk-examples/wiki)
-
 
 # EdfaPay SoftPos SDK
 > [!IMPORTANT]
