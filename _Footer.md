@@ -1,57 +1,41 @@
+# Revamped Flutter Edfapay SoftPOS SDK
+<h3>Helps developers to easly integrate EdfaPay SoftPos to flutter mobile application with few simple steps. </h3>
+
+### [Wiki & Documentation](https://github.com/edfapay/edfapay-softpos-sdk-examples/wiki)
+
+
 # EdfaPay SoftPos SDK
-## Installation
 > [!IMPORTANT]
-> ### Configure Repository
-> Its is important to add the jipack support and authorization to your project android module, It's allows the gradle to download the native dependency from jitpack.
-> <br>**Place the below code snippit to `./android/app/build.gradle` file**
-> ```gradle
-> repositories.maven{
->   url "https://jitpack.io"
->   credentials{
->       username "jp_i9ed2av1lj1kjnqpgobpeh0e7k"
->   } 
-> }
-> ```
-
-
-> [!IMPORTANT]
-> ### EdfaPay Plugin Properties
->
-> You must define the below properties in your project **`gradle.properties`**
->  - **EDFAPAY_PARTNER**
->      - EdfaPay will provide the partner code, The Developer should set the property. example: **`EDFAPAY_PARTNER=706172746E65727Exxxxxxxxxxxxx`**
->
->  - **EDFAPAY_SDK_MODE**
->      - The developer should set the property to **production**. example: **`EDFAPAY_SDK_MODE=production`**
->      - If the partner requests some enhancement and a new feature in SDK, the developer will directed to change the **mode** to **development** or any value for testing.
->      - If the developer wants to define the **mode**, then no need to specify **version to EDFAPAY_SDK_VERSION** property.
-> 
->  - **EDFAPAY_SDK_VERSION**
->      - The developer should set the property with the required **version** of SDK suggested by EdfaPay. example: **`EDFAPAY_SDK_VERSION=1.1.3`**
->      - If the developer defines the **version** then **mode** will be skipped and a specified version will downloaded as a dependency.
->
-
-
-> [!IMPORTANT]
-> ### Install flutter-edfapay-softpos-sdk
+> ### Install edfapay-softpos-sdk
+> - **Add the dependency in to your project by running terminal command `pub add`** at project directory.
 > ```terminal
-> flutter pub add flutter_edfapay_softpos_sdk
+> flutter pub add edfapay_softpos_sdk
 > ```
-> or add the dependecy in project `pubspec.yaml`
+> 
+> - **or add the dependency in to project `pubspec.yaml`**
 > ```yaml
-> dependencies:
->   flutter_edfapay_softpos_sdk: any
+>  dependencies:
+>    edfapay_softpos_sdk: 1.0.0+1 # or specify 'any' to always look for the latest version
 > ```
+
+> [!IMPORTANT]
+> ### Set Repository Access Credentials
+> - Add below credentials properties to your project **`./android/gradle.properties`** or **`~/.gradle/gradle.properties`**
+> ```properties
+>  PARTNER_REPO_USERNAME=edfapay-sdk-consumer
+>  PARTNER_REPO_PASSWORD=Edfapay@123
+> ```
+
 
 
 > [!IMPORTANT]
 > ### FlutterFragmentActivity
-> - Change the android MainActivity super class from `FlutterActivity` to `FlutterFragmentActivity`
->   - ./android/app/src/main/kotlin/app_package_tree/MainActivity.kt
+> - Change the android **MainActivity** super class from **`FlutterActivity`** to **`FlutterFragmentActivity`**
+>   - Path: At project directory: `./android/app/src/main/kotlin/app_package_tree/MainActivity.kt`
 >
 > **Example**
 > ```
-> package com.edfapay.paytab_flutter_sample
+> package com.edfapay.sample_app // your application package
 > 
 > import io.flutter.embedding.android.FlutterFragmentActivity
 >
@@ -61,107 +45,252 @@
 
 ## Usage
 
-### 1: Import
-
+### 1: Imports
+- All files under package **`package:edfapay_softpos_sdk`** you need to import to your integration class.
 ```dart
-import 'package:flutter_edfapay_softpos_sdk/edfapay_softpos_sdk.dart';
+import 'package:edfapay_softpos_sdk/edfapay_softpos_sdk.dart';
+import 'package:edfapay_softpos_sdk/models/edfapay_credentials.dart';
+import 'package:edfapay_softpos_sdk/enums/flow_type.dart';
+import 'package:edfapay_softpos_sdk/enums/purchase_secondary_action.dart';
+import 'package:edfapay_softpos_sdk/enums/presentation.dart';
+import 'package:edfapay_softpos_sdk/models/txn_params.dart';
+import 'package:edfapay_softpos_sdk/enums/env.dart';
+import 'package:edfapay_softpos_sdk/helpers.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 ```
-
-
-
-### 2: Initialization
-```dart
-const authCode="You Sdk Login Auth Code";
-
-EdfaPayPlugin.initiate(
-    authCode: authCode,
-    environment: Env.PRODUCTION // Check Env.*
-).then((value){
-    if(value == false){
-    // Handle initialization failed
-    // inform the developer or user initializing failed
-    }else{
-    // Allow user to start payment process in next step 
-    }
-});
-```
-
-
-
-### 3: Setting Theme (Optional)
+### 2: Setting Theme (Optional)
+**2.1: Setting Colors and Logos**
 ```dart
 final logo = "base64 of image";
 // final logo = await assetsBase64('path to image asset');
 
-EdfaPayPlugin.theme
-    .setButtonBackgroundColor("#06E59F")
-    .setButtonTextColor("#000000")
+EdfaPayPlugin.theme()
+    .setPrimaryColor("#06E59F")
+    .setSecondaryColor("#000000")
     .setPoweredByImage(logo)
-    .setHeaderImage(logo);
+    .setHeaderImage(logo)
 ```
-
 > [!TIP]
 > There is an helper method in SDK to convert image asset to base64
 > ```dart
 > final logo = await assetsBase64('path to image asset');
 > ```
 
+**2.2: Setting Presentation**
+- Presentation.**FULLSCREEN**
+- Presentation.**DIALOG_CENTER**
+- Presentation.**DIALOG_TOP_FILL**
+- Presentation.**DIALOG_BOTTOM_FILL**
+- Presentation.**DIALOG_TOP_START**
+- Presentation.**DIALOG_TOP_END**
+- Presentation.**DIALOG_TOP_CENTER**
+- Presentation.**DIALOG_BOTTOM_START**
+- Presentation.**DIALOG_BOTTOM_END**
+- Presentation.**DIALOG_BOTTOM_CENTER**
 
-### 4: Pay
+**Note:** Properties of each presentation can be change from `default` to change `User Experience`
+
+```dart
+// Usage:
+EdfaPayPlugin.theme()
+    .setPresentation(
+        Presentation.DIALOG_CENTER
+            .sizePercent(0.85) // aligned to screen smallest axis 0.20 to 1.0
+            .dismissOnBackPress(true)
+            .dismissOnTouchOutside(true)
+            .animateExit(true)
+            .animateEntry(true)
+            .dimBackground(true)
+            .dimAmount(1.0) // 0.0 to 1.0
+            .marginAll(0) // open number
+            .cornerRadius(20)  // open number
+            .marginHorizontal(10)  // open number
+            .marginVertical(10)  // open number
+            .setPurchaseSecondaryAction(PurchaseSecondaryAction.none)
+);
+```
+
+**2.3: Secondary/Post Purchase Transaction Action**
+- PurchaseSecondaryAction.**reverse**
+- PurchaseSecondaryAction.**refund**
+- PurchaseSecondaryAction.**none**
+
+```dart
+// Usage:
+EdfaPayPlugin.theme()
+    .setPresentation(
+        Presentation.DIALOG_CENTER
+            .setPurchaseSecondaryAction(PurchaseSecondaryAction.none)
+    );
+```
+
+
+### 3: Initialization
+**3.1: Create Credentials**
+- I will prompt for the credentials whether user Email/Password or Token 
+    ```dart
+    EdfaPayCredentials credentials = EdfaPayCredentials.withEmailPassword(
+        environment: Env.DEVELOPMENT,
+        email: null,
+        password: null
+    );
+    ```
+
+- I will also prompt for the credentials whether user Email/Password or Token
+    ```dart
+    EdfaPayCredentials credentials = EdfaPayCredentials.withInput(
+        environment: Env.PRODUCTION,
+    );
+    ```
+
+- I will prompt for the credentials with prefilled user Email/Password
+    ```dart
+    EdfaPayCredentials credentials = EdfaPayCredentials.withEmailPassword(
+        environment: Env.DEVELOPMENT,
+        email: "user@email.com",
+        password: "Password@123"
+    );
+    ```
+  
+- I will prompt for the credentials with prefilled user Email
+    ```dart
+    EdfaPayCredentials credentials = EdfaPayCredentials.withEmail(
+        environment: Env.DEVELOPMENT,
+        email: "user@email.com",
+    );
+    ```
+
+- I will silently prepare and initialize the SDK with prefilled terminal Token
+  - This should be Terminal Token to behave as silent SDK initialization
+   ```dart
+   EdfaPayCredentials credentials = EdfaPayCredentials.withToken(
+        environment: Env.DEVELOPMENT,
+        token: "****Terminal Token Should be Generated at Edfapay SoftPOS Portal****",
+   );
+   ```
+
+**3.2: Initialize with Created Credentials**
+- This function will begin initialization and configure your phone for transactions.
+  - **Note:** Make sure to catch the exception and observe the reason of failed initialization.
+  ```dart
+  EdfaPayPlugin.initiate(credentials: credentials).then((value){
+  
+      if(value == false){
+          // Handle initialization failed
+          // inform the developer or user initializing failed
+          // Developer should observe this and take necessary action
+          // Note: If exception is not caught see the console for error through.
+      }else{
+          // Allow user to start payment process in next step   
+      }
+  
+  }).catchError((e) {
+      print('** Error Initializing SDK **');
+      print('>>> Exception');
+      print('  >>> ${e.toString()}');
+  
+      if (e is PlatformException) {
+          print('  >>> PlatformException <<<');
+      } else {
+          print('  >>> SDK InitializationnError <<<');
+      }
+  
+  });
+  ```
+
+
+### 4: Purchase
+- FlowType.**immediate** 
+  - It will close the Card Scanning Interface immediately after receive response from server.  
+- FlowType.**status**
+  - It will close the Card Scanning Interface at the status animation check/cross.
+- FlowType.**detail**
+  - It will take the UI flow up to transaction detail screen and will completed by closing screen/ui.
+
+**Note:** Observe the 4th **`isFlowCompleted`** parameter of **`onPaymentProcessComplete`** callback.
 ```dart
 
 final params = TxnParams(
     amount: "10.000",
     transactionType: TransactionType.purchase,
+    orderId: "12340987" // Optional, If not provided the transactionId will be considered as orderId
 );
 
-EdfaPayPlugin.pay(
+EdfaPayPlugin.purchase(
     params,
-    onPaymentProcessComplete: (status, code, result, isProcessComplete){
-      if(status){
-        print(' >>> [ Success ]');
-        print(' >>> [ ${jsonEncode(result)} ]');
-      }else{
-        print(' >>> [ Failed ]');
-        print(' >>> [ ${jsonEncode(result)} ]');
-      }
+    flowType: FlowType.detail,
+    onPaymentProcessComplete: (status, code, result, isFlowCompleted){
+      
+        if(status){
+            print(' >>> [ Success ]');
+            print(' >>> [ ${jsonEncode(result)} ]');
+        }else{
+            print(' >>> [ Failed ]');
+            print(' >>> [ ${jsonEncode(result)} ]');
+        }
+      
     },
     onServerTimeOut: (){
-      print('>>> Server Timeout');
-      print(' >>> The request timeout while performing transaction at backend');
+      
+        print('>>> Server Timeout');
+        print(' >>> The request timeout while performing transaction at backend');
+      
     },
     onScanCardTimeOut: (){
-      print('>>> Scan Card Timeout');
-      print(' >>> The scan card timeout, no any card tap on device');
+      
+        print('>>> Scan Card Timeout');
+        print(' >>> The scan card timeout, no any card tap on device');
+      
     },
     onCancelByUser: (){
-      print('>>> Canceled By User');
-      print(' >>> User have cancel the scanning/payment process on its own choice');
+      
+        print('>>> Canceled By User');
+        print(' >>> User have cancel the scanning/payment process on its own choice');
+      
     },
     onError: (error){
-      print('>>> Exception');
-      print(' >>> "Scanning/Payment process through an exception, Check the logs');
-      print('  >>> ${error.toString()}');
+      
+        print('>>> Exception');
+        print(' >>> "Scanning/Payment process through an exception, Check the logs');
+        print('  >>> ${error.toString()}');
+      
     }
 );
 ```
 
 
 
-## [Example](https://github.com/edfapay/edfapay-softpos-sdk-examples/tree/main/flutter)
-<details>
-  <summary> Click to Expand/Collapes </summary>
+# [Example](https://pub.dev/packages/edfapay_softpos_sdk/example) 
+**Instruction to Run Example:** 
+- Make sure to install below plugins to your sample flutter app
+  - https://pub.dev/packages/hexcolor
+  - https://pub.dev/packages/fluttertoast
+- Dont forget to apply [Important](https://pub.dev/packages/edfapay_softpos_sdk#edfapay-softpos-sdk) marked configuration/change at the top in to your project
+- Copy the below content and paste it to main.dart (make sure to replace all)
 
 ```dart
+// ignore_for_file: avoid_print
+import 'package:edfapay_softpos_sdk/edfapay_softpos_sdk.dart';
+import 'package:edfapay_softpos_sdk/enums/flow_type.dart';
+import 'package:edfapay_softpos_sdk/enums/presentation.dart';
+import 'package:edfapay_softpos_sdk/enums/purchase_secondary_action.dart';
+import 'package:edfapay_softpos_sdk/models/edfapay_credentials.dart';
+import 'package:edfapay_softpos_sdk/models/txn_params.dart';
+import 'package:edfapay_softpos_sdk/enums/env.dart';
+import 'package:edfapay_softpos_sdk/helpers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_edfapay_softpos_sdk/edfapay_softpos_sdk.dart';
 
-/* add the plugin for below: https://pub.dev/packages/hexcolor */
+/* add the plugin for below: (hexcolor: any) https://pub.dev/packages/hexcolor */
 import 'package:hexcolor/hexcolor.dart';
 
+// add the plugin for below: (fluttertoast: any) https://pub.dev/packages/fluttertoast
+import 'package:fluttertoast/fluttertoast.dart';
 
-const authCode = "Auth_Code provided by EdfaPay ";
+
+
+const TERMINAL_TOKEN = "D08BE4C0FE041A155F0028C0FCD042087771DA505D54087EFC3A0FC1183213D6";
 const logoPath = "assets/images/edfa_logo.png";
 const amountToPay = "01.010";
 
@@ -182,13 +311,11 @@ class _MyAppState extends State<MyApp> {
   @override
   void initState() {
     super.initState();
-    initiate();
-    setTheme();
+    // initiate();
   }
 
   @override
   Widget build(BuildContext context) {
-
     return MaterialApp(
       home: Scaffold(
         body: Padding(
@@ -203,48 +330,37 @@ class _MyAppState extends State<MyApp> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    FractionallySizedBox(
-                      widthFactor: 0.3,
-                        child: Image.asset(logoPath)
-                    ),
-                    SizedBox(height: 30),
-                    const Text(
-                        "SDK",
-                        style: TextStyle(fontSize: 65, fontWeight: FontWeight.w700), textAlign: TextAlign.center
-                    ),
-                    SizedBox(height: 10),
-                    const Text(
-                        "v0.0.1",
-                        style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold), textAlign: TextAlign.center
-                    ),
+                    FractionallySizedBox(widthFactor: 0.3, child: Image.asset(logoPath)),
+                    const SizedBox(height: 30),
+                    const Text("SDK", style: TextStyle(fontSize: 65, fontWeight: FontWeight.w700), textAlign: TextAlign.center),
+                    const SizedBox(height: 10),
+                    const Text("v0.0.1", style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold), textAlign: TextAlign.center),
                   ],
                 ),
               ),
-
               const Expanded(
                 flex: 1,
                 child: Padding(
                   padding: EdgeInsets.all(10),
-                  child: Text(
-                      "You\'re on your way to enabling your Android App to allow your customers to pay in a very easy and simple way just click the payment button and tap your payment card on NFC enabled Android phone.",
-                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w400, color: Colors.black45),
-                      textAlign: TextAlign.center
-                  ),
+                  child: Text("You're on your way to enabling your Android App to allow your customers to pay in a very easy and simple way just click the payment button and tap your payment card on NFC enabled Android phone.",
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w400, color: Colors.black45), textAlign: TextAlign.center),
                 ),
               ),
 
-              ElevatedButton(
-                  onPressed: pay,
-                  style: ButtonStyle(backgroundColor: MaterialStatePropertyAll(HexColor("06E59F"))),
-                  child: const Text("Pay $amountToPay", style: TextStyle(color: Colors.black))
-              ),
+              if(!_edfaPluginInitiated)
+                ElevatedButton(onPressed: initiate, style: ButtonStyle(backgroundColor: MaterialStatePropertyAll(HexColor("06E59F"))), child: const Text("Initiate", style: TextStyle(color: Colors.black))),
+
+              if(_edfaPluginInitiated)
+                ...[
+                  ElevatedButton(onPressed: pay, style: ButtonStyle(backgroundColor: MaterialStatePropertyAll(HexColor("06E59F"))), child: const Text("Pay $amountToPay", style: TextStyle(color: Colors.black))),
+                  ElevatedButton(onPressed: refund, style: ButtonStyle(backgroundColor: MaterialStatePropertyAll(HexColor("06E59F"))), child: const Text("Refund With RRN", style: TextStyle(color: Colors.black))),
+                  ElevatedButton(onPressed: reconcile, style: ButtonStyle(backgroundColor: MaterialStatePropertyAll(HexColor("06E59F"))), child: const Text("Reconciliation", style: TextStyle(color: Colors.black))),
+                  ElevatedButton(onPressed: txnHistory, style: ButtonStyle(backgroundColor: MaterialStatePropertyAll(HexColor("06E59F"))), child: const Text("Txn History $amountToPay", style: TextStyle(color: Colors.black))),
+                ],
 
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 10),
-                child: Text(
-                    "Click on button above to test the card processing with 10.00 SAR",
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w400), textAlign: TextAlign.center
-                ),
+                child: Text("Click on button above to test the card processing with 10.00 SAR", style: TextStyle(fontSize: 14, fontWeight: FontWeight.w400), textAlign: TextAlign.center),
               ),
             ],
           ),
@@ -253,69 +369,195 @@ class _MyAppState extends State<MyApp> {
     );
   }
 
+  initiate() async {
+    EdfaPayPlugin.enableLogs(true);
+    /*
+    EdfaPayCredentials credentials = EdfaPayCredentials.withEmailPassword(
+        environment: Env.DEVELOPMENT,
+        email: null,
+        password: null
+    );
 
-  initiate() async{
-EdfaPayPlugin.initiate(
-    authCode: authCode,
-    environment: Env.UAT
-).then((value){
+    EdfaPayCredentials credentials = EdfaPayCredentials.withEmailPassword(
+        environment: Env.DEVELOPMENT,
+        email: "user@mail.com",
+        password: "Password@123"
+    );
+
+    EdfaPayCredentials credentials = EdfaPayCredentials.withInput(
+        environment: Env.PRODUCTION,
+    );
+
+    EdfaPayCredentials credentials = EdfaPayCredentials.withEmail(
+        environment: Env.DEVELOPMENT,
+        email: "user@mail.com",
+    );
+
+    EdfaPayCredentials credentials = EdfaPayCredentials.withToken(
+        environment: Env.DEVELOPMENT,
+        token: TERMINAL_TOKEN,
+    );
+    */
+
+    EdfaPayCredentials credentials = EdfaPayCredentials.withToken(
+      environment: Env.DEVELOPMENT,
+      token: TERMINAL_TOKEN,
+    );
+
+    setTheme();
+    EdfaPayPlugin.initiate(credentials: credentials).then((value) {
       setState(() {
-        _edfaPluginInitiated = value;
+        _edfaPluginInitiated = value.status;
       });
-    });
 
+    }).catchError((e) {
+      if (e is PlatformException) {
+        toast(e.message ?? e.code);
+      } else {
+        toast("Error Initializing SDK: ${e.toString()}");
+      }
+    });
   }
 
   setTheme() async {
     final logo = await assetsBase64(logoPath);
-
-    EdfaPayPlugin.theme
+    final presentation = Presentation.DIALOG_CENTER
+        .sizePercent(0.85)
+        .dismissOnTouchOutside(true)
+        .dimBackground(true)
+        .dimAmount(1.0)
+        .marginAll(0)
+        .animateEntry(true)
+        .animateExit(true)
+        .cornerRadius(20)
+        .dismissOnBackPress(true)
+        .marginHorizontal(10)
+        .marginVertical(10)
+        .setPurchaseSecondaryAction(PurchaseSecondaryAction.reverse);
+    EdfaPayPlugin.theme()
         .setButtonBackgroundColor("#06E59F")
         .setButtonTextColor("#000000")
+        .setHeaderImage(logo)
         .setPoweredByImage(logo)
-        .setHeaderImage(logo);
+        .setPresentation(presentation);
   }
 
-  pay() async{
-    if(!_edfaPluginInitiated){
-      print('>>> Edfapay plugin not initialized.');
+  pay() async {
+    if (!_edfaPluginInitiated) {
+      toast("Edfapay plugin not initialized.");
       return;
     }
 
-    final params = TxnParams(
+    final params = TxnParams.purchase(
         amount: amountToPay,
-        transactionType: TransactionType.purchase,
+        orderId: "12340987"
     );
 
-    EdfaPayPlugin.pay(
-        params,
-        onPaymentProcessComplete: (status, code, result){
-          print('>>> Payment Process Complete');
+    EdfaPayPlugin.enableLogs(true);
+    EdfaPayPlugin.purchase(params, flowType: FlowType.detail, onPaymentProcessComplete: (status, code, result, isFlowCompleted) {
+      toast("Card Payment Process Completed");
+      print('>>> Payment Process Complete');
+    }, onServerTimeOut: () {
+      toast("Server Request Timeout");
+      print('>>> Server Timeout');
+      print(' >>> The request timeout while performing transaction at backend');
+    }, onScanCardTimeOut: () {
+      toast("Card Scan Timeout");
+      print('>>> Scan Card Timeout');
+      print(' >>> The scan card timeout, no any card tap on device');
+    }, onCancelByUser: () {
+      toast("Cancel By User");
+      print('>>> Canceled By User');
+      print(' >>> User have cancel the scanning/payment process on its own choice');
+    }, onError: (Exception error) {
+      toast(error.toString());
+      print('>>> Exception');
+      print(' >>> "Scanning/Payment process through an exception, Check the logs');
+      print('  >>> ${error.toString()}');
+    });
+  }
+
+  refund() async {
+    if (!_edfaPluginInitiated) {
+      toast("Edfapay plugin not initialized.");
+      return;
+    }
+
+    final params = TxnParams.refundWithRrn(
+      amount: amountToPay,
+      transactionDate: DateTime(2025, 08, 26),
+      rrn: null,
+    );
+
+    EdfaPayPlugin.enableLogs(true);
+    EdfaPayPlugin.refund(params, onPaymentProcessComplete: (status, code, result, isFlowCompleted) {
+      toast("Card Payment Process Completed");
+      print('>>> Payment Process Complete');
+    }, onServerTimeOut: () {
+      toast("Server Request Timeout");
+      print('>>> Server Timeout');
+      print(' >>> The request timeout while performing transaction at backend');
+    }, onScanCardTimeOut: () {
+      toast("Card Scan Timeout");
+      print('>>> Scan Card Timeout');
+      print(' >>> The scan card timeout, no any card tap on device');
+    }, onCancelByUser: () {
+      toast("Cancel By User");
+      print('>>> Canceled By User');
+      print(' >>> User have cancel the scanning/payment process on its own choice');
+    }, onError: (Exception error) {
+      toast(error.toString());
+      print('>>> Exceptio¬n');
+      print(' >>> "Scanning/Payment process through an exception, Check the logs');
+      print('  >>> ${error.toString()}');
+    });
+  }
+
+
+  reconcile() async {
+    if (!_edfaPluginInitiated) {
+      toast("Edfapay plugin not initialized.");
+      return;
+    }
+
+    EdfaPayPlugin.reconcile(
+        onSuccess: (response){
+          toast("Success reconcile");
         },
-        onServerTimeOut: (){
-          print('>>> Server Timeout');
-          print(' >>> The request timeout while performing transaction at backend');
-        },
-        onScanCardTimeOut: (){
-          print('>>> Scan Card Timeout');
-          print(' >>> The scan card timeout, no any card tap on device');
-        },
-        onCancelByUser: (){
-          print('>>> Canceled By User');
-          print(' >>> User have cancel the scanning/payment process on its own choice');
-        },
-        onError: (Exception error){
+        onError: (error){
           print('>>> Exception');
           print(' >>> "Scanning/Payment process through an exception, Check the logs');
           print('  >>> ${error.toString()}');
         }
     );
   }
+
+
+  txnHistory() async {
+    if (!_edfaPluginInitiated) {
+      toast("Edfapay plugin not initialized.");
+      return;
+    }
+
+    EdfaPayPlugin.txnHistory(
+        onSuccess: (response){
+          toast("Success txnHistory");
+        },
+        onError: (error){
+          print('>>> Exception');
+          print(' >>> "Scanning/Payment process through an exception, Check the logs');
+          print('  >>> ${error.toString()}');
+        }
+    );
+  }
+
+  toast(String text) {
+    Fluttertoast.showToast(msg: text);
+  }
+
 }
+
 ```
-
-</details>
-
 ## License
 
 MIT
